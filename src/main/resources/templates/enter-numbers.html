@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>BST Creator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+<h1>Binary Search Tree Creator 🌲</h1>
+<br>
+<hr>
+<form id="bstForm">
+    <label for="numbers">Enter comma-separated numbers (e.g., 50, 30, 70, 20, 40):</label><br><br>
+    <input type="text" id="numbers" name="numbers" placeholder="e.g., 50,30,70,20,40" required>
+    <button type="submit">Submit</button>
+    <a href="/previous-trees"><button type="button">Show Previous</button></a>
+</form>
+<p id="error-message" style="color: #dc3545; display: none;">Invalid input.</p>
+
+<hr>
+<h2>Resulting Tree:</h2>
+<div id="tree-container" class="tree"></div>
+<br>
+<hr>
+
+<script>
+    document.getElementById('bstForm').addEventListener('submit', async function(event) {
+        event.preventDefault();
+
+        const numbersInput = document.getElementById('numbers').value;
+        const treeContainer = document.getElementById('tree-container');
+        const errorMessage = document.getElementById('error-message');
+
+        treeContainer.innerHTML = ''; // Clear previous results.
+        errorMessage.style.display = 'none'; // Hide error message.
+
+        const formData = new URLSearchParams();
+        formData.append('numbers', numbersInput);
+
+        try {
+            const response = await fetch('/process-numbers', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (response.ok) {
+                const jsonTree = await response.json();
+                treeContainer.appendChild(createTreeElement(jsonTree));
+            } else {
+                errorMessage.textContent = await response.text();
+                errorMessage.style.display = 'block'; // Show error on bad request.
+            }
+        } catch (error) {
+            errorMessage.textContent = 'A network error occurred.';
+            errorMessage.style.display = 'block';
+        }
+    });
+
+    // Function to create a tree element from the JSON structure
+    function createTreeElement(node) {
+        if (!node) {
+
+            const li = document.createElement('li');
+            li.style.visibility = 'hidden';
+            return li;
+        }
+
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.textContent = node.value;
+        li.appendChild(a);
+
+        if (node.left || node.right) {
+            const ul = document.createElement('ul');
+            // Recursively call for left and right children
+            ul.appendChild(createTreeElement(node.left));
+            ul.appendChild(createTreeElement(node.right));
+            li.appendChild(ul);
+        }
+        return li;
+    }
+</script>
+</body>
+</html>

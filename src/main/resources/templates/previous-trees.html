@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Previous Trees</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+<h1>Previous Tree Results 📜</h1>
+<a href="/enter-numbers">← Back to Creator</a>
+<hr>
+<div th:each="record : ${records}" class="record">
+    <h3>Record ID: <span th:text="${record.id}">1</span></h3>
+    <p><strong>Input Numbers:</strong> <span th:text="${record.inputNumbers}">5,3,8</span></p>
+    <p><strong>Tree Structure (JSON):</strong></p>
+    <pre><code th:text="${record.treeJson}">{}</code></pre>
+</div>
+<div th:if="${records.isEmpty()}">
+    <p>No previous trees found. Go create one!</p>
+</div>
+</body>
+</html>
